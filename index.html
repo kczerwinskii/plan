@@ -1,4 +1,4 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="wersja" content="68d0b56776"><meta name="viewport" content="width=1280"><title>Plan treningowy</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B0B0B"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Plan"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-180.png"><title>Plan treningowy</title>
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="wersja" content="92ecefb758"><meta name="viewport" content="width=1280"><title>Plan treningowy</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B0B0B"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Plan"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-180.png"><title>Plan treningowy</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>/* patch124: odtwarzacz cofnięty (zachowany w webapp/odtwarzacz_zachowany), widok tylko mobilny zostaje */
 
@@ -1011,9 +1011,11 @@ function tydzZaznacz(id, i) {
   var t = tydzCw(), zaz = function (cid, j) { (t.c[cid] = t.c[cid] || {})[j] = 1; };
   if (t.start) { D.cwiczenia.forEach(function (c) { for (var j = 1; j <= 6; j++) if (c['p' + j] !== '' && c['p' + j] != null) zaz(c.id, j); }); t.start = false; } // tydzień wdrożenia: wpisy sprzed wdrożenia zostają zrobione
   zaz(id, i); try { localStorage.setItem('tydzCw_' + D.bazaId, JSON.stringify({ w: t.w, c: t.c })); } catch (e) {} }
-document.addEventListener('input', function (e) { var el = e.target, m = el && el.dataset ? /^p([1-6])$/.exec(el.dataset.f || '') : null; if (!m || TR || !el.closest('#mobv')) return; var r = el.closest('[data-id]'); if (r) tydzZaznacz(r.dataset.id, m[1]); el.classList.toggle('nwp', el.value === ''); }, true); // ramka: patch157
+document.addEventListener('input', function (e) { var el = e.target, m = el && el.dataset ? /^p([1-6])$/.exec(el.dataset.f || '') : null; if (!m || !el.closest('#mobv')) return; var r = el.closest('[data-id]'); if (r) { if (!TR) tydzZaznacz(r.dataset.id, m[1]); tpLokalnie(r.dataset.id, m[1], el.value); } el.classList.toggle('nwp', el.value === ''); }, true);
+// patch164: wpis (także trenera) od razu oznacza w D tydzień serii, tak jak zrobi to serwer; ramka zostaje złota do poniedziałku
+function tpLokalnie(id, i, v) { var c = (D.cwiczenia || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (c) c['tp' + i] = v === '' ? '' : tydzienPon(); } // ramka: patch157
 // patch163: seria wpisana w tym tygodniu = znacznik z serwera tpN (poniedziałek tygodnia, serwer zapisuje go przy wpisie podopiecznego),
-// u podopiecznego także znacznik z telefonu (patch147). Trener widzi tylko znaczniki z serwera, czyli tydzień podopiecznego.
+// u podopiecznego także znacznik z telefonu (patch147). Trener widzi znaczniki z serwera; od patch164 liczą się też wpisy trenera.
 function wTymTyg(c, i) { if (c['tp' + i] === tydzienPon()) return true; if (TR) return false; var t = tydzCw(); return !!(t.start || (t.c[c.id] || {})[i]); }
 function mboxKl(c, i) { var pusty = c['p' + i] === '' || c['p' + i] == null; return pusty || !wTymTyg(c, i) ? ' nwp' : ''; } // patch157: seria niewpisana w tym tygodniu
 function wpisane(c) { var s = Math.max(0, Math.min(6, n(c.sets))), k = 0; for (var i = 1; i <= s; i++) if (c['p' + i] !== '' && c['p' + i] != null && wTymTyg(c, i)) k++; return { k: k, s: s }; } // patch163
